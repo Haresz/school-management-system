@@ -1,0 +1,100 @@
+import { handleMockRequest } from "./mock/mock-server";
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly fields?: Record<string, string>;
+
+  constructor(
+    status: number,
+    message: string,
+    fields?: Record<string, string>,
+  ) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.fields = fields;
+  }
+}
+
+export type UnauthorizedListener = () => void;
+
+let unauthorizedListener: UnauthorizedListener | null = null;
+
+// AuthProvider mendaftarkan listener agar 401 di luar login mengosongkan
+// sesi; route guard kemudian mengarahkan ke /login.
+export function setUnauthorizedListener(
+  listener: UnauthorizedListener,
+): void {
+  unauthorizedListener = listener;
+}
+
+export type ApiRequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+};
+
+const useMock = import.meta.env.VITE_USE_MOCK === "true";
+
+export async function apiFetch<T>(
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<T> {
+  if (useMock) {
+    const response = handleMockRequest(
+      path,
+      options.method ?? "GET",
+      options.body,
+    );
+    return unwrap<T>(path, response.status, response.body);
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      method: options.method ?? "GET",
+      credentials: "same-origin",
+      headers:
+        options.body === undefined
+          ? undefined
+          : { "Content-Type": "application/json" },
+      body:
+        options.body === undefined ? undefined : JSON.stringify(options.body),
+    });
+  } catch {
+    throw new ApiError(0, "Tidak dapat terhubung ke server. Coba lagi nanti.");
+  }
+
+  const text = await response.text();
+  let body: unknown;
+  try {
+    body = text.length > 0 ? (JSON.parse(text) as unknown) : undefined;
+  } catch {
+    throw new ApiError(response.status, "Respons server tidak valid.");
+  }
+
+  return unwrap<T>(path, response.status, body);
+}
+
+function unwrap<T>(path: string, status: number, body: unknown): T {
+  if (status === 401 && path !== "/api/auth/login") {
+    unauthorizedListener?.();
+  }
+
+  if (status === 204) {
+    return undefined as T;
+  }
+
+  if (status >= 200 && status < 300) {
+    return (body as { data: T }).data;
+  }
+
+  const errorBody = body as
+    | { error?: { message?: string; fields?: Record<string, string> } }
+    | undefined;
+  throw new ApiError(
+    status,
+    errorBody?.error?.message ??
+      "Terjadi kesalahan pada server. Coba lagi nanti.",
+    errorBody?.error?.fields,
+  );
+}

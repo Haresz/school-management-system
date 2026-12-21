@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-muted: #475569;
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  /* Radius brand 8px dipakai lewat utilitas rounded-md. */
+  --radius-md: 0.5rem;
+
+  /* Lebar konten maksimal 1200px dari brand guideline. */
+  --container-content: 75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-sm text-text;
+  }
+}

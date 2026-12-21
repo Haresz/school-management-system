@@ -1,0 +1,15 @@
+{
+  "name": "school-management-system",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "frontend",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @sekolahku/frontend",
+    "lint": "npm run lint --workspace @sekolahku/frontend",
+    "typecheck": "npm run typecheck --workspace @sekolahku/frontend",
+    "build": "npm run build --workspace @sekolahku/frontend"
+  }
+}
