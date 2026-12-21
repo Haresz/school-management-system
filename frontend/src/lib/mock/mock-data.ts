@@ -113,11 +113,11 @@ export function toUser(account: UserAccount): User {
   };
 }
 
-function classRefOf(record: ClassRecord): ClassRef {
+export function classRefOf(record: ClassRecord): ClassRef {
   return { id: record.id, name: record.name };
 }
 
-function teacherRefOf(record: TeacherRecord): TeacherRef {
+export function teacherRefOf(record: TeacherRecord): TeacherRef {
   return { id: record.id, nip: record.nip, name: record.name };
 }
 

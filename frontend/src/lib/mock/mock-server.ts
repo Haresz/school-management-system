@@ -2,6 +2,7 @@ import { loginSchema } from "@sekolahku/shared";
 import { zodFieldErrors } from "../validation";
 import { db, toUser } from "./mock-data";
 import { handleClasses } from "./mock-classes";
+import { handleReports } from "./mock-reports";
 import { handleStudents } from "./mock-students";
 import { handleTeachers } from "./mock-teachers";
 import { fail, ok, type MockResponse } from "./mock-utils";
@@ -43,6 +44,8 @@ export function handleMockRequest(
       return handleTeachers(method, id, body, account);
     case "classes":
       return handleClasses(method, id, body, account);
+    case "reports":
+      return handleReports(method, id, account);
     default:
       return fail(404, "Tidak ditemukan");
   }

@@ -12,6 +12,7 @@ const navItems = [
   { to: "/students", label: "Siswa" },
   { to: "/teachers", label: "Guru" },
   { to: "/classes", label: "Kelas" },
+  { to: "/reports", label: "Laporan" },
 ];
 
 export function Sidebar({ onNavigate }: SidebarProps) {
