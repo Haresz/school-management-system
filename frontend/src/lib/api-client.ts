@@ -18,6 +18,20 @@ export class ApiError extends Error {
 
 export type UnauthorizedListener = () => void;
 
+// Pesan siap-tampil untuk state error di halaman (400/409 memakai pesan server).
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 403) {
+      return "Tidak punya akses";
+    }
+    if (error.status === 404) {
+      return "Data tidak ditemukan";
+    }
+    return error.message;
+  }
+  return "Terjadi kesalahan. Coba lagi nanti.";
+}
+
 let unauthorizedListener: UnauthorizedListener | null = null;
 
 // AuthProvider mendaftarkan listener agar 401 di luar login mengosongkan

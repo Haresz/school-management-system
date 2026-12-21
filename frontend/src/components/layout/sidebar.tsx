@@ -7,6 +7,13 @@ type SidebarProps = {
   onNavigate?: () => void;
 };
 
+const navItems = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/students", label: "Siswa" },
+  { to: "/teachers", label: "Guru" },
+  { to: "/classes", label: "Kelas" },
+];
+
 export function Sidebar({ onNavigate }: SidebarProps) {
   const { user, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -26,19 +33,22 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         <span className="text-lg font-semibold text-primary">SekolahKu</span>
       </div>
       <nav className="flex-1 space-y-1 px-2 py-4">
-        <NavLink
-          to="/dashboard"
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            `block rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              isActive
-                ? "bg-primary text-white"
-                : "text-text hover:bg-background"
-            }`
-          }
-        >
-          Dashboard
-        </NavLink>
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `block rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                isActive
+                  ? "bg-primary text-white"
+                  : "text-text hover:bg-background"
+              }`
+            }
+          >
+            {item.label}
+          </NavLink>
+        ))}
       </nav>
       <div className="border-t border-border px-4 py-4">
         <p className="truncate text-sm font-medium text-text">{user?.email}</p>
