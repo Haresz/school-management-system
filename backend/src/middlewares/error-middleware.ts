@@ -41,7 +41,8 @@ export function errorMiddleware(
     return;
   }
 
-  if (pg.code === "23514") {
+  if (pg.code === "23514" || pg.code === "22P02") {
+    // 23514: CHECK violation, 22P02: invalid text representation (e.g. bad UUID) -> 400
     res.status(400).json({ error: { message: "Data tidak valid" } });
     return;
   }
