@@ -62,6 +62,14 @@ npm run typecheck
 npm run build
 ```
 
+## Deploy (Vercel)
+- Target: 1 project Vercel dari root repo (Hobby).
+- Konfigurasi sudah disiapkan di `vercel.json` (root): build `npm run build`, output static `frontend/dist`, rewrite `/api/(.*)` ke function `/api`, dan fallback SPA ke `/index.html`.
+- Entry function: `api/index.ts` (default-export Express app yang sama, tanpa `listen()`).
+- Set Environment Variables di Vercel Project Settings: `DATABASE_URL`, `JWT_SECRET` (opsional `NODE_ENV=production`). **Jangan commit secret/.env**.
+- Endpoint API tetap same-origin `/api/*`; frontend memakai path relatif `/api`.
+- Dev lokal tetap: `npm run dev:backend` + `npm run dev:frontend`. Start lokal tetap: `npm run build && npm run start`.
+
 ## Catatan
 - Kontrak API: `.opencode/skills/api-contract/SKILL.md` (sumber kebenaran).
 - Aturan role: ADMIN akses penuh; GURU read-only dan hanya data kelas yang dia ampu/wali.
