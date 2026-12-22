@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
   studentInputSchema,
+  type Gender,
   type SchoolClass,
   type Student,
   type StudentStatus,
@@ -25,17 +26,18 @@ const statusOptions = [
   { value: "ACTIVE", label: "Aktif" },
   { value: "INACTIVE", label: "Nonaktif" },
 ];
+const genderOptions = [
+  { value: "MALE", label: "Laki-laki" },
+  { value: "FEMALE", label: "Perempuan" },
+];
 
-export function StudentFormModal({
-  open,
-  initial,
-  classes,
-  onClose,
-  onSaved,
-}: StudentFormModalProps) {
+export function StudentFormModal({ open, initial, classes, onClose, onSaved }: StudentFormModalProps) {
   const isEdit = initial !== null;
   const [nis, setNis] = useState("");
   const [name, setName] = useState("");
+  const [gender, setGender] = useState<Gender>("MALE");
+  const [entryYear, setEntryYear] = useState("");
+  const [exitYear, setExitYear] = useState("");
   const [status, setStatus] = useState<StudentStatus>("ACTIVE");
   const [classId, setClassId] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -46,6 +48,9 @@ export function StudentFormModal({
     if (open) {
       setNis(initial?.nis ?? "");
       setName(initial?.name ?? "");
+      setGender(initial?.gender ?? "MALE");
+      setEntryYear(initial?.entryYear?.toString() ?? String(new Date().getFullYear()));
+      setExitYear(initial?.exitYear?.toString() ?? "");
       setStatus(initial?.status ?? "ACTIVE");
       setClassId(initial?.class?.id ?? "");
       setFieldErrors({});
@@ -53,14 +58,16 @@ export function StudentFormModal({
     }
   }, [open, initial]);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ): Promise<void> {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
+    const exitYearValue = exitYear.trim() === "" ? null : Number(exitYear);
     const parsed = studentInputSchema.safeParse({
       nis: nis.trim(),
       name: name.trim(),
-      status,
+      gender,
+      entryYear: Number(entryYear),
+      exitYear: exitYearValue,
+      status: exitYearValue !== null ? "INACTIVE" : status,
       classId: classId === "" ? null : classId,
     });
     if (!parsed.success) {
@@ -89,58 +96,24 @@ export function StudentFormModal({
     }
   }
 
+  const exitYearSet = exitYear.trim() !== "";
+
   return (
-    <Modal
-      open={open}
-      title={isEdit ? "Ubah Siswa" : "Tambah Siswa"}
-      onClose={onClose}
-    >
+    <Modal open={open} title={isEdit ? "Ubah Siswa" : "Tambah Siswa"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <Input
-          label="NIS"
-          value={nis}
-          onChange={(event) => setNis(event.target.value)}
-          error={fieldErrors.nis}
-          disabled={isPending}
-        />
-        <Input
-          label="Nama"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          error={fieldErrors.name}
-          disabled={isPending}
-        />
-        <Select
-          label="Status"
-          value={status}
-          onChange={(event) =>
-            setStatus(event.target.value as StudentStatus)
-          }
-          options={statusOptions}
-          error={fieldErrors.status}
-          disabled={isPending}
-        />
-        <Select
-          label="Kelas"
-          value={classId}
-          onChange={(event) => setClassId(event.target.value)}
-          options={classes.map((cls) => ({ value: cls.id, label: cls.name }))}
-          placeholder="Pilih kelas"
-          error={fieldErrors.classId}
-          disabled={isPending}
-        />
-        {formError ? (
-          <p role="alert" className="text-sm text-danger">
-            {formError}
-          </p>
-        ) : null}
+        <Input label="NIS" value={nis} onChange={(e) => setNis(e.target.value)} error={fieldErrors.nis} disabled={isPending} />
+        <Input label="Nama" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} disabled={isPending} />
+        <Select label="Jenis Kelamin" value={gender} onChange={(e) => setGender(e.target.value as Gender)} options={genderOptions} error={fieldErrors.gender} disabled={isPending} />
+        <div className="grid grid-cols-2 gap-3">
+          <Input label="Tahun Masuk" type="number" value={entryYear} onChange={(e) => setEntryYear(e.target.value)} error={fieldErrors.entryYear} disabled={isPending} />
+          <Input label="Tahun Keluar" type="number" value={exitYear} onChange={(e) => { setExitYear(e.target.value); if (e.target.value.trim() !== "") setStatus("INACTIVE"); }} error={fieldErrors.exitYear} disabled={isPending} placeholder="Opsional" />
+        </div>
+        <Select label="Status" value={exitYearSet ? "INACTIVE" : status} onChange={(e) => setStatus(e.target.value as StudentStatus)} options={statusOptions} error={fieldErrors.status} disabled={isPending || exitYearSet} />
+        <Select label="Kelas" value={classId} onChange={(e) => setClassId(e.target.value)} options={classes.map((cls) => ({ value: cls.id, label: `${cls.name} (${cls.major})` }))} placeholder="Pilih kelas" error={fieldErrors.classId} disabled={isPending} />
+        {formError ? <p role="alert" className="text-sm text-danger">{formError}</p> : null}
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose} disabled={isPending}>
-            Batal
-          </Button>
-          <Button type="submit" disabled={isPending}>
-            {isPending ? "Menyimpan…" : "Simpan"}
-          </Button>
+          <Button variant="secondary" onClick={onClose} disabled={isPending}>Batal</Button>
+          <Button type="submit" disabled={isPending}>{isPending ? "Menyimpan…" : "Simpan"}</Button>
         </div>
       </form>
     </Modal>

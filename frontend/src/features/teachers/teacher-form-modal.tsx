@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { teacherInputSchema, type Teacher } from "@sekolahku/shared";
+import { teacherInputSchema, type Gender, type Teacher } from "@sekolahku/shared";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Modal } from "../../components/ui/modal";
+import { Select } from "../../components/ui/select";
 import { ApiError, getErrorMessage } from "../../lib/api-client";
 import { zodFieldErrors } from "../../lib/validation";
 import { createTeacher, updateTeacher } from "./api";
@@ -14,15 +15,18 @@ type TeacherFormModalProps = {
   onSaved: (message: string) => void;
 };
 
-export function TeacherFormModal({
-  open,
-  initial,
-  onClose,
-  onSaved,
-}: TeacherFormModalProps) {
+const genderOptions = [
+  { value: "MALE", label: "Laki-laki" },
+  { value: "FEMALE", label: "Perempuan" },
+];
+
+export function TeacherFormModal({ open, initial, onClose, onSaved }: TeacherFormModalProps) {
   const isEdit = initial !== null;
   const [nip, setNip] = useState("");
   const [name, setName] = useState("");
+  const [gender, setGender] = useState<Gender>("MALE");
+  const [entryYear, setEntryYear] = useState("");
+  const [exitYear, setExitYear] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -33,6 +37,9 @@ export function TeacherFormModal({
     if (open) {
       setNip(initial?.nip ?? "");
       setName(initial?.name ?? "");
+      setGender(initial?.gender ?? "MALE");
+      setEntryYear(initial?.entryYear?.toString() ?? String(new Date().getFullYear()));
+      setExitYear(initial?.exitYear?.toString() ?? "");
       setEmail(initial?.email ?? "");
       setPassword("");
       setFieldErrors({});
@@ -40,25 +47,22 @@ export function TeacherFormModal({
     }
   }, [open, initial]);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ): Promise<void> {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    // Email dan password hanya dikirim bila diisi; keduanya harus berpasangan.
     const payload: {
-      nip: string;
-      name: string;
-      email?: string;
-      password?: string;
-    } = { nip: nip.trim(), name: name.trim() };
+      nip: string; name: string; gender: Gender; entryYear: number; exitYear?: number | null;
+      email?: string; password?: string;
+    } = {
+      nip: nip.trim(),
+      name: name.trim(),
+      gender,
+      entryYear: Number(entryYear),
+      exitYear: exitYear.trim() === "" ? null : Number(exitYear),
+    };
     const trimmedEmail = email.trim();
     if (trimmedEmail !== "" || password !== "") {
-      if (trimmedEmail !== "") {
-        payload.email = trimmedEmail;
-      }
-      if (password !== "") {
-        payload.password = password;
-      }
+      if (trimmedEmail !== "") payload.email = trimmedEmail;
+      if (password !== "") payload.password = password;
     }
     const parsed = teacherInputSchema.safeParse(payload);
     if (!parsed.success) {
@@ -88,59 +92,22 @@ export function TeacherFormModal({
   }
 
   return (
-    <Modal
-      open={open}
-      title={isEdit ? "Ubah Guru" : "Tambah Guru"}
-      onClose={onClose}
-    >
+    <Modal open={open} title={isEdit ? "Ubah Guru" : "Tambah Guru"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <Input
-          label="NIP"
-          value={nip}
-          onChange={(event) => setNip(event.target.value)}
-          error={fieldErrors.nip}
-          disabled={isPending}
-        />
-        <Input
-          label="Nama"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          error={fieldErrors.name}
-          disabled={isPending}
-        />
-        <Input
-          label="Email akun"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          error={fieldErrors.email}
-          disabled={isPending}
-        />
-        <Input
-          label="Password akun"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          error={fieldErrors.password}
-          disabled={isPending}
-          placeholder="Min. 8 karakter"
-        />
-        <p className="text-xs text-muted">
-          Isi email dan password bersamaan untuk membuat atau mengubah akun
-          guru. Kosongkan keduanya bila tidak mengubah akun.
-        </p>
-        {formError ? (
-          <p role="alert" className="text-sm text-danger">
-            {formError}
-          </p>
-        ) : null}
+        <Input label="NIP" value={nip} onChange={(e) => setNip(e.target.value)} error={fieldErrors.nip} disabled={isPending} />
+        <Input label="Nama" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} disabled={isPending} />
+        <Select label="Jenis Kelamin" value={gender} onChange={(e) => setGender(e.target.value as Gender)} options={genderOptions} error={fieldErrors.gender} disabled={isPending} />
+        <div className="grid grid-cols-2 gap-3">
+          <Input label="Tahun Masuk" type="number" value={entryYear} onChange={(e) => setEntryYear(e.target.value)} error={fieldErrors.entryYear} disabled={isPending} />
+          <Input label="Tahun Keluar" type="number" value={exitYear} onChange={(e) => setExitYear(e.target.value)} error={fieldErrors.exitYear} disabled={isPending} placeholder="Opsional" />
+        </div>
+        <Input label="Email akun" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldErrors.email} disabled={isPending} />
+        <Input label="Password akun" type="password" value={password} onChange={(e) => setPassword(e.target.value)} error={fieldErrors.password} disabled={isPending} placeholder="Min. 8 karakter" />
+        <p className="text-xs text-muted">Isi email dan password bersamaan untuk membuat atau mengubah akun guru. Kosongkan keduanya bila tidak mengubah akun.</p>
+        {formError ? <p role="alert" className="text-sm text-danger">{formError}</p> : null}
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose} disabled={isPending}>
-            Batal
-          </Button>
-          <Button type="submit" disabled={isPending}>
-            {isPending ? "Menyimpan…" : "Simpan"}
-          </Button>
+          <Button variant="secondary" onClick={onClose} disabled={isPending}>Batal</Button>
+          <Button type="submit" disabled={isPending}>{isPending ? "Menyimpan…" : "Simpan"}</Button>
         </div>
       </form>
     </Modal>

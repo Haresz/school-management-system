@@ -7,8 +7,8 @@ import { EmptyState } from "../components/ui/empty-state";
 import { ErrorState } from "../components/ui/error-state";
 import { useToast } from "../components/ui/use-toast";
 import { useAuth } from "../features/auth/use-auth";
-import { listClasses } from "../features/classes/api";
-import { deleteStudent, listStudents } from "../features/students/api";
+import { listAllClasses } from "../features/classes/api";
+import { deleteStudent, listAllStudents } from "../features/students/api";
 import { StudentFormModal } from "../features/students/student-form-modal";
 import { getErrorMessage } from "../lib/api-client";
 import { useResource } from "../lib/use-resource";
@@ -26,12 +26,16 @@ function StatusBadge({ status }: { status: StudentStatus }) {
   );
 }
 
+function genderLabel(gender: Student["gender"]): string {
+  return gender === "MALE" ? "L" : "P";
+}
+
 export function StudentsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
   const { showToast } = useToast();
-  const students = useResource(listStudents);
-  const classes = useResource(listClasses);
+  const students = useResource(listAllStudents);
+  const classes = useResource(listAllClasses);
   const [formInitial, setFormInitial] = useState<Student | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [deleting, setDeleting] = useState<Student | null>(null);
@@ -41,22 +45,17 @@ export function StudentsPage() {
     setFormInitial(null);
     setIsFormOpen(true);
   }
-
   function openEdit(student: Student): void {
     setFormInitial(student);
     setIsFormOpen(true);
   }
-
   function handleSaved(message: string): void {
     setIsFormOpen(false);
     showToast(message, "success");
     void students.refetch();
   }
-
   async function confirmDelete(): Promise<void> {
-    if (!deleting) {
-      return;
-    }
+    if (!deleting) return;
     setIsDeleting(true);
     try {
       await deleteStudent(deleting.id);
@@ -73,6 +72,8 @@ export function StudentsPage() {
   const baseColumns: Column<Student>[] = [
     { header: "NIS", render: (s) => s.nis },
     { header: "Nama", render: (s) => s.name },
+    { header: "L/P", render: (s) => genderLabel(s.gender) },
+    { header: "Angkatan", render: (s) => String(s.entryYear) },
     { header: "Kelas", render: (s) => s.class?.name ?? "—" },
     { header: "Status", render: (s) => <StatusBadge status={s.status} /> },
   ];
@@ -83,20 +84,8 @@ export function StudentsPage() {
           header: "Aksi",
           render: (s) => (
             <div className="flex gap-2">
-              <Button
-                variant="secondary"
-                className="px-2 py-1"
-                onClick={() => openEdit(s)}
-              >
-                Ubah
-              </Button>
-              <Button
-                variant="danger"
-                className="px-2 py-1"
-                onClick={() => setDeleting(s)}
-              >
-                Hapus
-              </Button>
+              <Button variant="secondary" className="px-2 py-1" onClick={() => openEdit(s)}>Ubah</Button>
+              <Button variant="danger" className="px-2 py-1" onClick={() => setDeleting(s)}>Hapus</Button>
             </div>
           ),
         },
@@ -114,18 +103,11 @@ export function StudentsPage() {
       {students.isLoading && students.data === null ? (
         <p className="text-sm text-muted">Memuat…</p>
       ) : students.error && students.data === null ? (
-        <ErrorState
-          message={students.error}
-          onRetry={() => void students.refetch()}
-        />
+        <ErrorState message={students.error} onRetry={() => void students.refetch()} />
       ) : rows.length === 0 ? (
         <EmptyState
           title="Belum ada siswa"
-          description={
-            isAdmin
-              ? "Tambah siswa dengan tombol Tambah Siswa."
-              : "Tidak ada siswa di kelas Anda."
-          }
+          description={isAdmin ? "Tambah siswa dengan tombol Tambah Siswa." : "Tidak ada siswa di kelas Anda."}
         />
       ) : (
         <DataTable columns={columns} rows={rows} getRowKey={(s) => s.id} />

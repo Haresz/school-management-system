@@ -7,9 +7,9 @@ import { EmptyState } from "../components/ui/empty-state";
 import { ErrorState } from "../components/ui/error-state";
 import { useToast } from "../components/ui/use-toast";
 import { useAuth } from "../features/auth/use-auth";
-import { deleteClass, listClasses } from "../features/classes/api";
+import { deleteClass, listAllClasses } from "../features/classes/api";
 import { ClassFormModal } from "../features/classes/class-form-modal";
-import { listTeachers } from "../features/teachers/api";
+import { listAllTeachers } from "../features/teachers/api";
 import { getErrorMessage } from "../lib/api-client";
 import { useResource } from "../lib/use-resource";
 
@@ -17,33 +17,18 @@ export function ClassesPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
   const { showToast } = useToast();
-  const classes = useResource(listClasses);
-  const teachers = useResource(listTeachers);
+  const classes = useResource(listAllClasses);
+  const teachers = useResource(listAllTeachers);
   const [formInitial, setFormInitial] = useState<SchoolClass | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [deleting, setDeleting] = useState<SchoolClass | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  function openCreate(): void {
-    setFormInitial(null);
-    setIsFormOpen(true);
-  }
-
-  function openEdit(schoolClass: SchoolClass): void {
-    setFormInitial(schoolClass);
-    setIsFormOpen(true);
-  }
-
-  function handleSaved(message: string): void {
-    setIsFormOpen(false);
-    showToast(message, "success");
-    void classes.refetch();
-  }
-
+  function openCreate(): void { setFormInitial(null); setIsFormOpen(true); }
+  function openEdit(schoolClass: SchoolClass): void { setFormInitial(schoolClass); setIsFormOpen(true); }
+  function handleSaved(message: string): void { setIsFormOpen(false); showToast(message, "success"); void classes.refetch(); }
   async function confirmDelete(): Promise<void> {
-    if (!deleting) {
-      return;
-    }
+    if (!deleting) return;
     setIsDeleting(true);
     try {
       await deleteClass(deleting.id);
@@ -59,11 +44,9 @@ export function ClassesPage() {
 
   const baseColumns: Column<SchoolClass>[] = [
     { header: "Nama", render: (c) => c.name },
+    { header: "Jurusan", render: (c) => c.major },
     { header: "Wali Kelas", render: (c) => c.homeroomTeacher.name },
-    {
-      header: "Guru Pengampu",
-      render: (c) => c.teachers.map((t) => t.name).join(", ") || "—",
-    },
+    { header: "Guru Pengampu", render: (c) => c.teachers.map((t) => t.name).join(", ") || "—" },
     { header: "Siswa Aktif", render: (c) => String(c.activeStudentCount) },
   ];
   const columns: Column<SchoolClass>[] = isAdmin
@@ -73,20 +56,8 @@ export function ClassesPage() {
           header: "Aksi",
           render: (c) => (
             <div className="flex gap-2">
-              <Button
-                variant="secondary"
-                className="px-2 py-1"
-                onClick={() => openEdit(c)}
-              >
-                Ubah
-              </Button>
-              <Button
-                variant="danger"
-                className="px-2 py-1"
-                onClick={() => setDeleting(c)}
-              >
-                Hapus
-              </Button>
+              <Button variant="secondary" className="px-2 py-1" onClick={() => openEdit(c)}>Ubah</Button>
+              <Button variant="danger" className="px-2 py-1" onClick={() => setDeleting(c)}>Hapus</Button>
             </div>
           ),
         },
@@ -104,18 +75,11 @@ export function ClassesPage() {
       {classes.isLoading && classes.data === null ? (
         <p className="text-sm text-muted">Memuat…</p>
       ) : classes.error && classes.data === null ? (
-        <ErrorState
-          message={classes.error}
-          onRetry={() => void classes.refetch()}
-        />
+        <ErrorState message={classes.error} onRetry={() => void classes.refetch()} />
       ) : rows.length === 0 ? (
         <EmptyState
           title="Belum ada kelas"
-          description={
-            isAdmin
-              ? "Tambah kelas dengan tombol Tambah Kelas."
-              : "Anda tidak mengampu kelas mana pun."
-          }
+          description={isAdmin ? "Tambah kelas dengan tombol Tambah Kelas." : "Anda tidak mengampu kelas mana pun."}
         />
       ) : (
         <DataTable columns={columns} rows={rows} getRowKey={(c) => c.id} />

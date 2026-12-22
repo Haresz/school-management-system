@@ -2,10 +2,11 @@ import { loginSchema } from "@sekolahku/shared";
 import { zodFieldErrors } from "../validation";
 import { db, toUser } from "./mock-data";
 import { handleClasses } from "./mock-classes";
+import { handleDashboard } from "./mock-dashboard";
 import { handleReports } from "./mock-reports";
 import { handleStudents } from "./mock-students";
 import { handleTeachers } from "./mock-teachers";
-import { fail, ok, type MockResponse } from "./mock-utils";
+import { fail, ok, parseQuery, type MockResponse } from "./mock-utils";
 
 export type { MockResponse } from "./mock-utils";
 
@@ -13,10 +14,12 @@ export type { MockResponse } from "./mock-utils";
 let sessionUserId: string | null = null;
 
 export function handleMockRequest(
-  path: string,
+  urlPath: string,
   method: string,
   body?: unknown,
 ): MockResponse {
+  const { path, query } = parseQuery(urlPath);
+
   if (path === "/api/auth/login" && method === "POST") {
     return handleLogin(body);
   }
@@ -39,13 +42,15 @@ export function handleMockRequest(
   const id = segments[2];
   switch (resource) {
     case "students":
-      return handleStudents(method, id, body, account);
+      return handleStudents(method, id, body, account, query);
     case "teachers":
-      return handleTeachers(method, id, body, account);
+      return handleTeachers(method, id, body, account, query);
     case "classes":
-      return handleClasses(method, id, body, account);
+      return handleClasses(method, id, body, account, query);
     case "reports":
       return handleReports(method, id, account);
+    case "dashboard":
+      return handleDashboard(method, id, account);
     default:
       return fail(404, "Tidak ditemukan");
   }
@@ -56,9 +61,7 @@ function handleLogin(body: unknown): MockResponse {
   if (!parsed.success) {
     return fail(400, "Periksa kembali isian Anda", zodFieldErrors(parsed.error));
   }
-  const account = db.users.find(
-    (entry) => entry.email === parsed.data.email,
-  );
+  const account = db.users.find((entry) => entry.email === parsed.data.email);
   if (!account || account.password !== parsed.data.password) {
     return fail(401, "Email atau password salah");
   }

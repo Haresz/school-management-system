@@ -45,17 +45,37 @@ export function setUnauthorizedListener(
 export type ApiRequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
+  query?: Record<string, string | number | undefined>;
 };
 
 const useMock = import.meta.env.VITE_USE_MOCK === "true";
+
+function buildPath(
+  path: string,
+  query?: Record<string, string | number | undefined>,
+): string {
+  if (!query) {
+    return path;
+  }
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "") {
+      params.set(key, String(value));
+    }
+  }
+  const qs = params.toString();
+  return qs ? `${path}?${qs}` : path;
+}
 
 export async function apiFetch<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
+  const fullPath = buildPath(path, options.query);
+
   if (useMock) {
     const response = handleMockRequest(
-      path,
+      fullPath,
       options.method ?? "GET",
       options.body,
     );
@@ -64,7 +84,7 @@ export async function apiFetch<T>(
 
   let response: Response;
   try {
-    response = await fetch(path, {
+    response = await fetch(fullPath, {
       method: options.method ?? "GET",
       credentials: "same-origin",
       headers:
@@ -99,7 +119,12 @@ function unwrap<T>(path: string, status: number, body: unknown): T {
   }
 
   if (status >= 200 && status < 300) {
-    return (body as { data: T }).data;
+    // List endpoints return { data, meta }; others return { data }.
+    const envelope = body as { data: T; meta?: unknown };
+    if (envelope && typeof envelope === "object" && "meta" in envelope) {
+      return { data: envelope.data, meta: envelope.meta } as T;
+    }
+    return envelope.data;
   }
 
   const errorBody = body as

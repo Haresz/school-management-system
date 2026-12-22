@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { classRefSchema } from "./refs";
 
+export const genderSchema = z.enum(["MALE", "FEMALE"]);
+export type Gender = z.infer<typeof genderSchema>;
+
 export const studentStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
 export type StudentStatus = z.infer<typeof studentStatusSchema>;
 
@@ -8,6 +11,9 @@ export const studentSchema = z.object({
   id: z.string(),
   nis: z.string(),
   name: z.string(),
+  gender: genderSchema,
+  entryYear: z.number().int(),
+  exitYear: z.number().int().nullable(),
   status: studentStatusSchema,
   class: classRefSchema.nullable(),
 });
@@ -17,6 +23,19 @@ export type Student = z.infer<typeof studentSchema>;
 export const studentInputBaseSchema = z.object({
   nis: z.string().min(1, "NIS wajib diisi"),
   name: z.string().min(1, "Nama wajib diisi"),
+  gender: genderSchema,
+  entryYear: z
+    .number({ invalid_type_error: "Tahun masuk wajib diisi" })
+    .int("Tahun masuk harus berupa angka")
+    .min(1900, "Tahun masuk tidak valid")
+    .max(2100, "Tahun masuk tidak valid"),
+  exitYear: z
+    .number({ invalid_type_error: "Tahun keluar harus berupa angka" })
+    .int("Tahun keluar harus berupa angka")
+    .min(1900, "Tahun keluar tidak valid")
+    .max(2100, "Tahun keluar tidak valid")
+    .nullable()
+    .optional(),
   status: studentStatusSchema,
   classId: z.string().nullable(),
 });
@@ -28,6 +47,28 @@ export const studentInputSchema = studentInputBaseSchema.superRefine(
         code: z.ZodIssueCode.custom,
         path: ["classId"],
         message: "Kelas wajib dipilih untuk siswa aktif",
+      });
+    }
+    if (
+      value.exitYear !== undefined &&
+      value.exitYear !== null &&
+      value.exitYear < value.entryYear
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["exitYear"],
+        message: "Tahun keluar tidak boleh sebelum tahun masuk",
+      });
+    }
+    if (
+      value.exitYear !== undefined &&
+      value.exitYear !== null &&
+      value.status === "ACTIVE"
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["status"],
+        message: "Siswa dengan tahun keluar harus berstatus nonaktif",
       });
     }
   },
