@@ -1,6 +1,7 @@
 {
   "name": "school-management-system",
   "private": true,
+  "type": "module",
   "version": "0.0.0",
   "workspaces": [
     "frontend",
