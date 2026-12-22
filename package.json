@@ -9,12 +9,16 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace @sekolahku/frontend",
-    "lint": "npm run lint --workspace @sekolahku/frontend",
-    "typecheck": "npm run typecheck --workspace @sekolahku/frontend",
-    "build": "npm run build --workspace @sekolahku/frontend",
+    "lint": "npm run lint --workspace @sekolahku/backend && npm run lint --workspace @sekolahku/frontend",
+    "typecheck": "npm run typecheck --workspace @sekolahku/shared && npm run typecheck --workspace @sekolahku/backend && npm run typecheck --workspace @sekolahku/frontend",
+    "build": "npm run build --workspace @sekolahku/shared && npm run build --workspace @sekolahku/backend && npm run build --workspace @sekolahku/frontend",
     "dev:backend": "npm run dev --workspace @sekolahku/backend",
     "lint:backend": "npm run lint --workspace @sekolahku/backend",
     "typecheck:backend": "npm run typecheck --workspace @sekolahku/backend",
-    "build:backend": "npm run build --workspace @sekolahku/backend"
+    "build:backend": "npm run build --workspace @sekolahku/backend",
+    "start": "npm run start --workspace @sekolahku/backend",
+    "dev:frontend": "npm run dev --workspace @sekolahku/frontend",
+    "migrate": "npm run migrate --workspace @sekolahku/backend",
+    "seed": "npm run seed --workspace @sekolahku/backend"
   }
 }
