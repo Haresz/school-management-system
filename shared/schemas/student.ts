@@ -74,3 +74,17 @@ export const studentInputSchema = studentInputBaseSchema.superRefine(
   },
 );
 export type StudentInput = z.infer<typeof studentInputSchema>;
+
+export const createStudentSchema = studentInputSchema;
+export const updateStudentSchema = studentInputBaseSchema.partial().superRefine((value, ctx) => {
+  const { exitYear, entryYear, status, classId } = value;
+  if (exitYear !== undefined && exitYear !== null && entryYear !== undefined && exitYear < entryYear) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["exitYear"], message: "Tahun keluar tidak boleh sebelum tahun masuk" });
+  }
+  if (exitYear !== undefined && exitYear !== null && status === "ACTIVE") {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["status"], message: "Status harus INACTIVE jika tahun keluar diisi" });
+  }
+  if (status === "ACTIVE" && classId === null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["classId"], message: "Kelas wajib diisi untuk siswa aktif" });
+  }
+});

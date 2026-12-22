@@ -56,3 +56,17 @@ export const teacherInputSchema = teacherInputBaseSchema.superRefine(
   },
 );
 export type TeacherInput = z.infer<typeof teacherInputSchema>;
+
+export const createTeacherSchema = teacherInputSchema;
+export const updateTeacherSchema = teacherInputBaseSchema.partial().superRefine((value, ctx) => {
+  const { exitYear, entryYear, email, password } = value;
+  if (exitYear !== undefined && exitYear !== null && entryYear !== undefined && exitYear < entryYear) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["exitYear"], message: "Tahun keluar tidak boleh sebelum tahun masuk" });
+  }
+  const hasEmail = typeof email === "string" && email.length > 0;
+  const hasPassword = typeof password === "string" && password.length > 0;
+  if (hasEmail !== hasPassword) {
+    if (!hasEmail) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["email"], message: "Email wajib diisi jika password diisi" });
+    if (!hasPassword) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["password"], message: "Password wajib diisi jika email diisi" });
+  }
+});

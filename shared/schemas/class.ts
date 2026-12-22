@@ -16,3 +16,6 @@ export const classInputSchema = z.object({
   teacherIds: z.array(z.string()),
 });
 export type ClassInput = z.infer<typeof classInputSchema>;
+
+export const createClassSchema = classInputSchema;
+export const updateClassSchema = classInputSchema.partial();
