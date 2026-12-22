@@ -2,7 +2,16 @@
 Requirements: `docs/requirements.md`. Skills: `.claude/skills/`. Read the relevant skill before coding.
 
 ## Stack (do not change)
-`frontend/`: React + Vite. `backend/`: Node.js + Express. `shared/`: Zod schemas. Database: PostgreSQL + Prisma. All TypeScript.
+`frontend/`: React + Vite. `backend/`: Node.js + Express. `shared/`: Zod schemas. Database: PostgreSQL + `pg` (plain parameterized SQL, no ORM/query builder). All TypeScript.
+
+## Backend data rules
+- Versioned SQL files in `backend/migrations`, plus a small runner that records applied files and runs each one in a transaction.
+- SQL lives in `backend/src/repositories`. Services hold business rules.
+- Never concatenate user input into SQL. Whitelist any sort column.
+- Transactions use one client from the pool (`BEGIN`, `COMMIT`, `ROLLBACK`, `release`). Lock rows where a check precedes a delete or update.
+- Constraints in the schema: unique, foreign keys, checks (`exit_year >= entry_year`), indexes on foreign keys.
+- Map error `23505` to 409 and `23503` to 409. `23514` to 400. No row means 404.
+- Map `snake_case` columns to the camelCase fields in `api-contract`.
 
 ## Focus
 1. Do only the current phase. No extra features, pages or libraries.

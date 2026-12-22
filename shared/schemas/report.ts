@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { classRefSchema, teacherRefSchema } from "./refs";
+import { classRefSchema, teacherRefSchema } from "./refs.js";
 
 export const reportStudentSchema = z.object({
   id: z.string(),

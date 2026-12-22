@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { classRefSchema, teacherRefSchema } from "./refs";
-import { genderSchema } from "./student";
+import { classRefSchema, teacherRefSchema } from "./refs.js";
+import { genderSchema } from "./student.js";
 
 export const teacherSchema = teacherRefSchema.extend({
   gender: genderSchema,

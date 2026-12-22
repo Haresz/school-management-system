@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { classRefSchema } from "./refs";
+import { classRefSchema } from "./refs.js";
 
 export const genderSchema = z.enum(["MALE", "FEMALE"]);
 export type Gender = z.infer<typeof genderSchema>;

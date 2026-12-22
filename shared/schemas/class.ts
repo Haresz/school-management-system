@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { classRefSchema, teacherRefSchema } from "./refs";
+import { classRefSchema, teacherRefSchema } from "./refs.js";
 
 export const schoolClassSchema = classRefSchema.extend({
   major: z.string(),

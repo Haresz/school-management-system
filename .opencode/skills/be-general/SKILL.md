@@ -4,7 +4,7 @@ description: General backend rules: layering, auth and business rules. Use for a
 ---
 
 # Backend: General
-Stack: Node.js, Express, TypeScript, Prisma, PostgreSQL, Zod, jose, bcryptjs, cookie-parser. Lives in `backend/`.
+Stack: Node.js, Express, TypeScript, PostgreSQL (`pg`), Zod, jose, bcryptjs, cookie-parser. Lives in `backend/`. No ORM and no query builder.
 
 ## Layers
 Router -> middleware (authenticate, authorize, validate) -> controller -> service. Controllers stay thin; business rules live in `backend/src/services`.

@@ -4,9 +4,20 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    ".": "./schemas/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
   "dependencies": {
     "zod": "^3.24.0"
-  }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ]
 }
