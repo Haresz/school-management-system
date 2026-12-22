@@ -53,3 +53,7 @@ function validationError(issues: { path: PropertyKey[]; message: string }[]): Ap
   }
   return new AppError(400, "Periksa kembali isian Anda", fields);
 }
+
+export async function stats(req: Request, res: Response): Promise<void> {
+  sendData(res, await (await import("../services/stats-service.js")).teacherStats(requireUser(req)));
+}

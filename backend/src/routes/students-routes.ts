@@ -9,6 +9,7 @@ export const studentsRoutes = Router();
 studentsRoutes.use(asyncHandler(authenticate));
 
 studentsRoutes.get("/", asyncHandler(studentsController.list));
+studentsRoutes.get("/stats", asyncHandler(studentsController.stats));
 studentsRoutes.get("/:id", asyncHandler(studentsController.getById));
 studentsRoutes.post("/", authorize("ADMIN"), asyncHandler(studentsController.create));
 studentsRoutes.patch("/:id", authorize("ADMIN"), asyncHandler(studentsController.update));

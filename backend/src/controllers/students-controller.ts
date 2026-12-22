@@ -50,3 +50,7 @@ export async function remove(req: Request, res: Response): Promise<void> {
   await studentService.remove(String(req.params.id));
   sendNoContent(res);
 }
+
+export async function stats(req: Request, res: Response): Promise<void> {
+  sendData(res, await (await import("../services/stats-service.js")).studentStats(requireUser(req)));
+}
